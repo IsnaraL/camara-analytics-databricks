@@ -1,0 +1,50 @@
+# Databricks notebook source
+# DBTITLE 1,Importando requests e funções
+import requests
+from pyspark.sql.functions import current_timestamp, from_utc_timestamp, lit, expr
+
+# COMMAND ----------
+
+# DBTITLE 1,Carregar módulo auxiliar de ingestão Câmara
+# MAGIC %run fast_track/bronze/00_funcoes_ingestao_camara
+
+# COMMAND ----------
+
+# DBTITLE 1,Executar módulo auxiliar de auditoria
+# MAGIC %run fast_track/utils/auditoria
+
+# COMMAND ----------
+
+# DBTITLE 1,Configuração API Câmara Dados
+api = {
+    "nome": "frentes",
+    "camada": "bronze",
+    "url": "https://dadosabertos.camara.leg.br/api/v2/frentes",
+    "tabela_origem": None,
+    "chave_origem": None,
+    "tabela_destino": "bronze.frentes",
+    "depende_de": None,
+    "fonte": "api_camara",
+    "codigo_auditoria": None,
+    "tempo_limite_minutos": 30
+}
+
+# COMMAND ----------
+
+# DBTITLE 1,Iniciar auditoria para tabela de deputados bronze
+criar_tabela_auditoria()
+
+codigo_auditoria = iniciar_auditoria(
+    nome_tabela=api["tabela_destino"]
+)
+
+api["codigo_auditoria"] = codigo_auditoria
+
+# COMMAND ----------
+
+executar_ingestao(api)
+
+# COMMAND ----------
+
+finalizar_execucao(codigo_auditoria, "SUCESSO")
+print(f"Dados salvos com sucesso na tabela {api['tabela_destino']}")
